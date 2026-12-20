@@ -62,6 +62,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
 # ==========================================
 # CORS CONFIGURATION
 # ==========================================
@@ -72,7 +73,7 @@ frontend_origins = os.getenv(
 )
 
 allowed_origins = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in frontend_origins.split(",")
     if origin.strip()
 ]
@@ -81,8 +82,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # ==========================================
