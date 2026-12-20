@@ -7,58 +7,49 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Load backend/.env
+# Load local backend/.env when running on your computer
 env_path = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(env_path)
 
-# Read database configuration
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_PORT = int(os.getenv("DB_PORT", "5432"))
-DB_NAME = os.getenv("DB_NAME")
+# First priority: Render / Neon DATABASE_URL
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-# Validate configuration
-required_settings = {
-    "DB_USER": DB_USER,
-    "DB_PASSWORD": DB_PASSWORD,
-    "DB_NAME": DB_NAME,
-}
+# Fallback: Local PostgreSQL configuration
+if not DATABASE_URL:
+    DB_USER = os.getenv("DB_USER")
+    DB_PASSWORD = os.getenv("DB_PASSWORD")
+    DB_HOST = os.getenv("DB_HOST", "localhost")
+    DB_PORT = int(os.getenv("DB_PORT", "5432"))
+    DB_NAME = os.getenv("DB_NAME")
 
-missing_settings = [
-    key for key, value in required_settings.items() if not value
-]
+    if not all([DB_USER, DB_PASSWORD, DB_NAME]):
+        raise RuntimeError(
+            "Database configuration missing. "
+            "Set DATABASE_URL or DB_USER, DB_PASSWORD and DB_NAME."
+        )
 
-if missing_settings:
-    raise RuntimeError(
-        f"Missing database settings in backend/.env: {', '.join(missing_settings)}"
+    DATABASE_URL = URL.create(
+        drivername="postgresql+psycopg2",
+        username=DB_USER,
+        password=DB_PASSWORD,
+        host=DB_HOST,
+        port=DB_PORT,
+        database=DB_NAME
     )
 
-# Database URL
-DATABASE_URL = URL.create(
-    drivername="postgresql+psycopg2",
-    username=DB_USER,
-    password=DB_PASSWORD,
-    host=DB_HOST,
-    port=DB_PORT,
-    database=DB_NAME
-)
-
-# Database engine
+# Create database engine
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     pool_size=5,
-    max_overflow=10,
-    pool_recycle=1800
+    max_overflow=2,
+    pool_recycle=300
 )
 
-# Database session
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
     bind=engine
 )
 
-# Base model
 Base = declarative_base()
