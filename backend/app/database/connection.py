@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Load local backend/.env when running on your computer
+# Load local backend/.env
 env_path = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(env_path)
 
@@ -41,15 +41,15 @@ if not DATABASE_URL:
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    pool_size=5,
-    max_overflow=2,
     pool_recycle=300
 )
 
+# Database session
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
     bind=engine
 )
 
+# Base model
 Base = declarative_base()
