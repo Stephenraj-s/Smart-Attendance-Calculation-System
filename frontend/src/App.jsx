@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 
 const API = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL: "https://smart-attendance-calculation-system.onrender.com",
 });
 
 API.interceptors.request.use((config) => {
